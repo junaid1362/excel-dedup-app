@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Dedup & Match Tool</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="background-animation"></div>
+
+    <div class="container">
+        <header>
+            <h1>Excel Dedup & Match Tool</h1>
+            <p>Upload your Excel file to identify duplicates and determine winning records.</p>
+        </header>
+
+        <main>
+            <!-- Control Panel -->
+            <div class="card settings-card">
+                <div class="settings-header">
+                    <div class="icon-container-small">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                    </div>
+                    <h3>Match Configuration</h3>
+                </div>
+                <p>Adjust weight percentages for each criterion (Total must be 100% for full match).</p>
+
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <div class="setting-label-row">
+                            <input type="checkbox" id="check-name" checked>
+                            <label for="check-name">Full Name <span id="val-name">80%</span></label>
+                        </div>
+                        <input type="range" id="weight-name" min="0" max="100" value="80"
+                            oninput="document.getElementById('val-name').textContent = this.value + '%'">
+                        <small class="field-hint">Minimum similarity required for name match</small>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label-row">
+                            <input type="checkbox" id="check-fulladdr" checked>
+                            <label for="check-fulladdr">Full Address <span id="val-fulladdr">80%</span></label>
+                        </div>
+                        <input type="range" id="weight-fulladdr" min="0" max="100" value="80"
+                            oninput="document.getElementById('val-fulladdr').textContent = this.value + '%'">
+                        <small class="field-hint">Minimum similarity required for full address match</small>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label-row">
+                            <input type="checkbox" id="check-cleanaddr" checked>
+                            <label for="check-cleanaddr">Clean Address <span id="val-cleanaddr">80%</span></label>
+                        </div>
+                        <input type="range" id="weight-cleanaddr" min="0" max="100" value="80"
+                            oninput="document.getElementById('val-cleanaddr').textContent = this.value + '%'">
+                        <small class="field-hint">Minimum similarity required for cleaned address match</small>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label-row">
+                            <input type="checkbox" id="check-city" checked>
+                            <label for="check-city">City <span id="val-city">80%</span></label>
+                        </div>
+                        <input type="range" id="weight-city" min="0" max="100" value="80"
+                            oninput="document.getElementById('val-city').textContent = this.value + '%'">
+                        <small class="field-hint">Minimum similarity required for city match</small>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-label-row">
+                            <input type="checkbox" id="check-postal" checked>
+                            <label for="check-postal">Postal Code <span id="val-postal">95%</span></label>
+                        </div>
+                        <input type="range" id="weight-postal" min="0" max="100" value="95"
+                            oninput="document.getElementById('val-postal').textContent = this.value + '%'">
+                        <small class="field-hint">Minimum similarity required for postal code match</small>
+                    </div>
+                </div>
+
+                <div class="ai-connect-section">
+                    <hr class="separator">
+                    <div class="ai-header">
+                        <div class="icon-container-small ai-icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
+                                <path d="M12 2a10 10 0 1 0 10 10H12V2z" />
+                                <path d="M12 12L2.1 12.3" />
+                                <path d="M12 12l9.9 0.3" />
+                                <path d="M12 12l-5.6 11" />
+                                <path d="M12 12l5.6 11" />
+                            </svg>
+                        </div>
+                        <h4>AI Verification (Backend)</h4>
+                    </div>
+                    <p class="small-text" id="ai-description">Checking backend connection...</p>
+
+                    <div id="backend-status-card" class="user-status" style="margin-top: 1rem; justify-content: start;">
+                        <span class="status-dot" id="backend-dot"></span>
+                        <span id="backend-display">Backend: Connecting...</span>
+                    </div>
+
+                    <div id="ai-config-controls" class="hidden">
+                        <div class="ai-config-grid" style="margin-top: 1.5rem;">
+                            <div class="setting-item">
+                                <label>AI Model</label>
+                                <select id="ai-model-select">
+                                    <option value="openai">ChatGPT (GPT-4o-mini)</option>
+                                    <option value="gemini">Gemini Flash (Latest)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card upload-card" id="drop-zone">
+                <div class="icon-container">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <h3>Upload Excel File</h3>
+                <p>Drag & drop your file here or click to browse</p>
+                <input type="file" id="file-input" accept=".xlsx, .xls" hidden>
+                <button class="btn primary-btn" onclick="document.getElementById('file-input').click()">Select
+                    File</button>
+            </div>
+
+            <div class="card status-card hidden" id="status-card">
+                <div class="status-header">
+                    <h3>Processing...</h3>
+                    <div class="loader"></div>
+                </div>
+                <p id="status-message">Reading file...</p>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+            </div>
+
+            <div class="card result-card hidden" id="result-card">
+                <div class="icon-container success">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12" />
+                    </svg>
+                </div>
+                <h3>Processing Complete!</h3>
+                <p id="result-summary">Processed 0 records.</p>
+
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <h4>Match Results</h4>
+                        <canvas id="matchChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h4>Winner Distribution</h4>
+                        <canvas id="winnerChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn success-btn" id="download-btn">Download Result</button>
+                    <button class="btn ai-btn hidden" id="ai-process-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        </svg>
+                        Apply AI Verification
+                    </button>
+                    <button class="btn secondary-btn" onclick="location.reload()">Start Over</button>
+                </div>
+            </div>
+
+            <!-- AI Results Card (Hidden by default) -->
+            <div class="card result-card ai-result-card hidden" id="ai-result-card">
+                <div class="icon-container success" style="background: rgba(99, 102, 241, 0.1); color: #818cf8;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a10 10 0 1 0 10 10H12V2z" />
+                        <path d="M12 12l9.9 0.3" />
+                        <path d="M12 12l-5.6 11" />
+                    </svg>
+                </div>
+                <h3>AI Verification Results</h3>
+                <p id="ai-result-summary">AI analysis complete.</p>
+
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <h4>AI Match Decisions</h4>
+                        <canvas id="aiMatchChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h4>AI Winner Selection</h4>
+                        <canvas id="aiWinnerChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn success-btn" id="download-ai-btn">Download AI Report</button>
+                    <button class="btn secondary-btn" onclick="location.reload()">Start Over</button>
+                </div>
+            </div>
+
+            <!-- AI Processing Modal -->
+            <div id="ai-modal" class="modal hidden">
+                <div class="modal-content card">
+                    <div class="ai-scanning-header">
+                        <h3>AI deep scanning...</h3>
+                        <div class="ai-brain-animation">
+                            <div class="brain-core"></div>
+                            <div class="brain-waves"></div>
+                        </div>
+                    </div>
+                    <p id="ai-status-text">Preparing batch analysis...</p>
+                    <div class="ai-progress-container">
+                        <div class="ai-progress-bar" id="ai-progress-bar"></div>
+                    </div>
+                    <div class="ai-row-preview" id="ai-row-preview">
+                        <!-- Currently scanning row info -->
+                    </div>
+                    <div class="ai-log-window" id="ai-log-window">
+                        <!-- Live logs will appear here -->
+                    </div>
+                    <div class="modal-actions" style="margin-top: 1.5rem; text-align: center;">
+                        <button class="btn secondary-btn" id="close-ai-modal" style="display: none;">Close</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card error-card hidden" id="error-card">
+                <div class="icon-container error">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="15" y1="9" x2="9" y2="15" />
+                        <line x1="9" y1="9" x2="15" y2="15" />
+                    </svg>
+                </div>
+                <h3>Error</h3>
+                <p id="error-message">Something went wrong.</p>
+                <button class="btn secondary-btn" onclick="location.reload()">Try Again</button>
+            </div>
+        </main>
+
+        <footer>
+            <p>Powered by Advanced Agentic Coding</p>
+        </footer>
+    </div>
+
+    <!-- Main Script - Loaded after XLSX library -->
+    <script src="script.js" defer></script>
+</body>
+
+</html>
